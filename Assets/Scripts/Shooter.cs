@@ -1,18 +1,32 @@
+using System.Collections;
 using UnityEngine;
+using TMPro;
 
 public class Shooter : MonoBehaviour
 {
-    public GameObject[]  candyPrefabs;
+    const int MaxShotPower = 5;
+    const int RecoverSeconds = 3;
+
+    int shotPower = MaxShotPower;
+    AudioSource shotSound;
+    public GameObject[] candyPrefabs;
     public Transform candyParentTransform;
     public CandyManager candyManager;
     public float shotForce;
     public float shotTorque;
     public float baseWidth;
 
+    public TextMeshProUGUI powerText;
+    void Start()
+    {
+        shotSound = GetComponent<AudioSource>();
+    }
+
     void Update()
     {
         if (Input.GetButtonDown("Fire1")) Shot();
-        
+        DrawPower();
+
     }
 
     GameObject SampleCandy()
@@ -30,6 +44,10 @@ public class Shooter : MonoBehaviour
     public void Shot()
     {
         if (candyManager.GetCandyAmount() <= 0)
+        {
+            return;
+        }
+        if (shotPower <= 0)
         {
             return;
         }
@@ -53,6 +71,29 @@ public class Shooter : MonoBehaviour
         candyRigidBody.AddTorque(new Vector3(0, shotTorque, 0));
 
         candyManager.ConsumeCandy();
+        ConsumePower();
+        shotSound.Play();
 
     }
+    void DrawPower()
+    {
+        string label = "";
+        for (int i = 0; i < shotPower; i++)
+        {
+            label = label + "+";
+        }
+        powerText.text = label;
+    }
+    void ConsumePower()
+    {
+        shotPower--;
+        StartCoroutine(RecoverPower());
+    }
+
+    IEnumerator RecoverPower()
+    {
+        yield return new WaitForSeconds(RecoverSeconds);
+        shotPower++;
+    }
+
 }

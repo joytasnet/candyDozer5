@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using TMPro;
 
 public class CandyManager : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class CandyManager : MonoBehaviour
     const int RecoverySeconds = 10;
     public int candy = DefaultCandyAmount;
     int counter;
+    public TextMeshProUGUI amountText;
 
     public void ConsumeCandy()
     {
@@ -21,13 +23,14 @@ public class CandyManager : MonoBehaviour
         candy += amount;
     }
 
-    void OnGUI()
+    
+    void DrawAmout()
     {
-        GUI.color = Color.black;
         string label = "Candy : " + candy;
         if (counter > 0) label = label + " (" + counter + "s)";
-        GUI.Label(new Rect(50, 50, 100, 30), label);
+        amountText.text = label;
     }
+
     void Update()
     {
         if (candy < DefaultCandyAmount && counter <= 0)
@@ -35,6 +38,7 @@ public class CandyManager : MonoBehaviour
             StartCoroutine(RecoverCandy());
 
         }
+        DrawAmout();
     }
     IEnumerator RecoverCandy()
     {
